@@ -79,6 +79,15 @@ CDN, unmodified) then installs `/usr/local/bin/easyanticheat_eos` and authorizes
   re-run `sudo sh service/install-service.sh`.
 - Known issue: on one setup a second monitor looked washed out with the CachyOS kernel (likely RGB range).
 
+## Troubleshooting: EAC error messages
+
+What EAC shows when a requirement is missing (seen in Fortnite, Spanish client; English wording may differ):
+
+| Situation | Message |
+|---|---|
+| Booted the normal Void kernel (no EAC options) | *"Este juego requiere que sysctl.kernel.kexec_load_disabled esté configurado en 1 al arrancar. Asegúrate de que aparezca en la línea de comandos del kernel."* — the game requires `sysctl.kernel.kexec_load_disabled=1` on the kernel command line. Boot the CachyOS EAC entry. |
+| EAC service not installable (no systemd, before `service/`) | *"La instalación del servicio Easy Anti-Cheat ha fallado con el error 127"* — the setup cannot load `libsystemd.so.0`. Run `service/install-service.sh`. |
+
 ## Uninstall
 
 ```sh
