@@ -1,0 +1,4 @@
+LIBSYSTEMD_209 {
+  global: sd_listen_fds; sd_is_socket_unix; sd_notify;
+  local: *;
+};

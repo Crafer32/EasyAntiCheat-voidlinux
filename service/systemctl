@@ -1,0 +1,35 @@
+#!/bin/sh
+# Fake systemctl ONLY for the Easy Anti-Cheat installer (Void uses runit).
+# Any other program gets the usual "no systemd" answer, so nothing else is fooled.
+caller=$(tr 'A-Z' 'a-z' < /proc/$PPID/comm 2>/dev/null)
+case "$caller" in
+  easyanticheat*) ;;
+  *) echo "systemctl: this system uses runit, not systemd" >&2; exit 1 ;;
+esac
+SV=easyanticheat_eos
+verb=""
+unit=""
+for arg; do
+  case "$arg" in
+    --version) echo "systemd 257 (257.9)"; exit 0 ;;
+    -*) ;;
+    *) if [ -z "$verb" ]; then verb=$arg; else unit=$arg; fi ;;
+  esac
+done
+case "$verb" in
+  daemon-reload) exit 0 ;;
+  enable|start|restart|reload-or-restart|try-restart)
+    [ -e /var/service/$SV ] || ln -s /etc/sv/$SV /var/service/$SV
+    sleep 1; sv restart $SV >/dev/null 2>&1; exit 0 ;;
+  stop)
+    case "$unit" in
+      # like systemd: stopping only the .service leaves the socket listening
+      *.service) sv restart $SV >/dev/null 2>&1 ;;
+      *) sv down $SV >/dev/null 2>&1 ;;
+    esac
+    exit 0 ;;
+  disable) rm -f /var/service/$SV; exit 0 ;;
+  is-enabled) if [ -e /var/service/$SV ]; then echo enabled; exit 0; else echo disabled; exit 1; fi ;;
+  is-active) if sv status $SV 2>/dev/null | grep -q '^run:'; then echo active; exit 0; else echo inactive; exit 3; fi ;;
+  *) exit 0 ;;
+esac
