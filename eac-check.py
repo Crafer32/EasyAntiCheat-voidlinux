@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks what Easy Anti-Cheat Linux v2 looks at. Run as root: sudo python3 tools/eac-boot-check.py
+"""Checks what Easy Anti-Cheat Linux v2 looks at. Run as root: sudo python3 eac-check.py
 
 - Secure Boot on, TPM 2.0, IOMMU, lockdown, signed modules only, kexec disabled
 - From the TPM event log: which Secure Boot db certificates verified the boot

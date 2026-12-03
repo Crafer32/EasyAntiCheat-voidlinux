@@ -1,12 +1,8 @@
 #!/bin/sh
-# Installs CachyOS's Easy Anti-Cheat kernel (linux-cachyos-eac) on Void Linux, next to your
-# normal Void kernels. Run as root. Re-run it to update to the latest CachyOS EAC kernel.
-#
-#   sudo sh kernel/install-kernel.sh            # separate firmware entry "CachyOS EAC" (safe default)
-#   sudo sh kernel/install-kernel.sh --main     # also replace your main systemd-boot (no F-key needed)
-#   sh kernel/install-kernel.sh --download-only # only download and verify the packages
-#
-# Nothing here is signed with your own key: EAC only accepts the CachyOS signature.
+# CachyOS's Easy Anti-Cheat kernel on Void, next to your Void kernels. Run as root; re-run to update.
+#   sudo sh install-kernel.sh [--main]   # --main: also replace your main systemd-boot
+#   sudo sh install-kernel.sh --remove
+# Never sign these files with your own key: EAC only accepts the CachyOS signature.
 set -eu
 
 MIRROR=${MIRROR:-https://mirror.cachyos.org/repo/x86_64/cachyos}
@@ -22,6 +18,17 @@ for arg; do
   case "$arg" in
     --main) MAIN=1 ;;
     --download-only) DOWNLOAD_ONLY=1 ;;
+    --remove)
+      ESP=$(bootctl --print-esp-path)
+      num=$(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\* CachyOS EAC.*/\1/p')
+      [ -n "$num" ] && efibootmgr -b "$num" -B >/dev/null
+      if [ -f "$WORK/systemd-bootx64.efi.yours" ]; then
+        cp "$WORK/systemd-bootx64.efi.yours" "$ESP/EFI/systemd/systemd-bootx64.efi"
+        sbctl sign -s "$ESP/EFI/systemd/systemd-bootx64.efi"
+      fi
+      rm -rf "$ESP/loader/entries/cachyos-eac.conf" "$ESP/EFI/cachyos-eac" /usr/lib/modules/*-cachyos-eac
+      echo "Removed (the CachyOS EAC CA stays in the db, harmless). Check loader.conf 'default'."
+      exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -53,7 +60,7 @@ done
 
 [ "$(id -u)" = 0 ] || { echo "Run as root (sudo)." >&2; exit 1; }
 for tool in sbctl efibootmgr dracut bootctl; do
-  command -v $tool >/dev/null || { echo "Missing: $tool (xbps-install $tool)" >&2; exit 1; }
+  command -v $tool >/dev/null || { echo "Missing: $tool (bootctl comes with systemd-boot)" >  command -v $tool >/dev/null || { echo "Missing: $tool (xbps-install $tool)" >&2; exit 1; }2; exit 1; }
 done
 
 ESP=$(bootctl --print-esp-path)
@@ -120,4 +127,4 @@ fi
 
 say "Done. Next: Secure Boot ON (custom keys, NOT 'Standard'/factory keys), TPM and IOMMU on,"
 echo "    then boot 'Void Linux (CachyOS EAC kernel)' through the CachyOS-signed systemd-boot."
-echo "    Check with: sudo python3 tools/eac-boot-check.py"
+echo "    Check with: sudo python3 eac-check.py"

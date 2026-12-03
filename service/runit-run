@@ -1,5 +1,0 @@
-#!/bin/sh
-# runit service: Easy Anti-Cheat socket + service (replaces easyanticheat_eos.socket/.service)
-exec 2>&1
-[ -x /usr/local/bin/easyanticheat_eos ] || exec sv down easyanticheat_eos
-exec /usr/local/lib/eac-compat/eac-socket-activate /usr/local/bin/easyanticheat_eos
