@@ -15,15 +15,15 @@ EAC loads and Battle Royale matches work.
 1. **Kernel**: [`install-kernel.sh`](install-kernel.sh) installs CachyOS's EAC kernel and its
    signed systemd-boot (both verified with the CachyOS GPG key), and adds the *CachyOS EAC CA*
    to your Secure Boot db next to your own keys.
-2. **Service**: EAC's service expects systemd. [`shim/`](shim) imitates the little it needs:
-   - `libsystemd.c`: only `sd_listen_fds`, `sd_is_socket_unix`, `sd_notify`
-   - `eac-socket-activate.c`: listens on `@easyanticheat_eos` and starts the service when a game connects
-   - `systemctl`: answers only Epic's installer, mapping its calls to runit
+2. **Service**: EAC's service expects systemd. [`install-service.sh`](install-service.sh) imitates the little it needs:
+   - `libsystemd.so.0`: a copy of elogind's `libelogind.so.0` (a complete libsystemd) with its SONAME renamed
+   - [`shim/eac-socket-activate.c`](shim/eac-socket-activate.c): listens on `@easyanticheat_eos` and starts the service when a game connects
+   - [`shim/systemctl`](shim/systemctl): answers only Epic's installer, mapping its calls to runit
 
 ## Requirements
 
 UEFI, TPM 2.0, IOMMU, Secure Boot with your own keys (`sbctl`), systemd-boot, and
-`xbps-install sbctl efibootmgr dracut gcc curl gnupg zstd`.
+`xbps-install sbctl efibootmgr dracut elogind gcc curl gnupg zstd python3`.
 
 ## Install
 

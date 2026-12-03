@@ -16,11 +16,14 @@ if [ "${1:-}" = --remove ]; then
   echo "Removed."; exit 0
 fi
 
-echo "1) libsystemd.so.0 with only sd_listen_fds, sd_is_socket_unix, sd_notify"
-printf 'LIBSYSTEMD_209 { global: sd_listen_fds; sd_is_socket_unix; sd_notify; local: *; };\n' > /tmp/libsystemd.map
-gcc -O2 -shared -fPIC -Wl,-soname,libsystemd.so.0 -Wl,--version-script=/tmp/libsystemd.map \
-  -o /usr/local/lib/libsystemd.so.0 "$DIR/libsystemd.c"
-rm -f /tmp/libsystemd.map; ldconfig
+echo "1) libsystemd.so.0: elogind's libelogind.so.0 (a full libsystemd) renamed"
+# A partial libsystemd breaks other programs (Steam's libdbus), so use elogind's complete one.
+# Only the SONAME changes: both names are 15 characters, so the binary layout stays the same.
+LIBELOGIND=$(ldconfig -p | awk '$1 == "libelogind.so.0" {print $NF; exit}')
+[ -n "$LIBELOGIND" ] || { echo "Missing libelogind.so.0 (xbps-install elogind)" >&2; exit 1; }
+python3 -c 'import sys; d = open(sys.argv[1], "rb").read(); open(sys.argv[2], "wb").write(d.replace(b"libelogind.so.0\0", b"libsystemd.so.0\0", 1))' \
+  "$(readlink -f "$LIBELOGIND")" /usr/local/lib/libsystemd.so.0
+chmod 755 /usr/local/lib/libsystemd.so.0; ldconfig
 
 echo "2) Socket activator, fake systemctl and runit service"
 mkdir -p $LIBEXEC /etc/sv/easyanticheat_eos
