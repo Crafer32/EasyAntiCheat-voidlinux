@@ -14,7 +14,7 @@ MIRROR=${MIRROR:-https://mirror.cachyos.org/repo/x86_64/cachyos}
 CACHYOS_KEY=882DCFE48E2051D48E2562ABF3B607488DB35A47
 EAC_OPTIONS="lockdown=integrity lsm=landlock,lockdown,yama,integrity,bpf iommu.passthrough=0 intel_iommu=on module.sig_enforce=1 sysctl.kernel.kexec_load_disabled=1"
 PACKAGES="linux-cachyos-eac systemd-boot-cachyos-signed cachyos-eac-signing-key"
-WORK=${WORK:-/var/cache/void-linux-eac}   # downloads, backups (set WORK=... to change)
+WORK=${WORK:-/var/cache/easyanticheat-voidlinux}   # downloads, backups (set WORK=... to change)
 
 MAIN=0
 DOWNLOAD_ONLY=0

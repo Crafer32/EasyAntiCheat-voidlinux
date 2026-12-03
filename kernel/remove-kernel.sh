@@ -1,7 +1,7 @@
 #!/bin/sh
 # Removes what install-kernel.sh added. Run as root.
 set -u
-WORK=${WORK:-/var/cache/void-linux-eac}
+WORK=${WORK:-/var/cache/easyanticheat-voidlinux}
 ESP=$(bootctl --print-esp-path)
 num=$(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\* CachyOS EAC.*/\1/p')
 [ -n "$num" ] && efibootmgr -b "$num" -B >/dev/null

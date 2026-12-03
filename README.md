@@ -29,7 +29,7 @@ EAC reports *"Easy Anti-Cheat successfully loaded"* and Battle Royale matches wo
 ## Install
 
 ```sh
-git clone <this repo> && cd void-linux-eac
+git clone https://github.com/Crafer32/EasyAntiCheat-voidlinux && cd EasyAntiCheat-voidlinux
 sudo sh kernel/install-kernel.sh --main     # or without --main: separate firmware entry "CachyOS EAC"
 sudo sh service/install-service.sh 1000      # uid of the player
 ```
