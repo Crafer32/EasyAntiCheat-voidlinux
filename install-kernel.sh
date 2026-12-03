@@ -60,7 +60,7 @@ done
 
 [ "$(id -u)" = 0 ] || { echo "Run as root (sudo)." >&2; exit 1; }
 for tool in sbctl efibootmgr dracut bootctl; do
-  command -v $tool >/dev/null || { echo "Missing: $tool (bootctl comes with systemd-boot)" >  command -v $tool >/dev/null || { echo "Missing: $tool (xbps-install $tool)" >&2; exit 1; }2; exit 1; }
+  command -v $tool >/dev/null || { echo "Missing: $tool (bootctl comes with systemd-boot)" >&2; exit 1; }
 done
 
 ESP=$(bootctl --print-esp-path)
